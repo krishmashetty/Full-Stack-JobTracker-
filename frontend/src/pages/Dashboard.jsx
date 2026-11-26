@@ -1,27 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
-  Award,
-  Briefcase,
+  BadgeCheck,
+  Banknote,
+  BriefcaseBusiness,
   Building2,
-  Calendar,
-  CheckCircle2,
-  Clock,
+  CalendarClock,
+  CalendarDays,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  Columns3,
   ExternalLink,
   Eye,
   FileText,
   Filter,
-  Layers,
+  FolderOpen,
   MapPin,
+  NotebookPen,
   Pencil,
   Plus,
   Search,
-  Sparkles,
+  Send,
+  Table2,
+  Tag,
   Trash2,
-  Trophy,
   X,
-  XCircle,
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
@@ -32,6 +37,7 @@ import useAuth from '../hooks/useAuth';
 import {
   deleteApplication,
   getApplications,
+  updateApplication,
 } from '../services/applicationService';
 import { getApiErrorMessage } from '../services/api';
 import { APPLICATION_STATUSES, formatDate } from '../utils/validators';
@@ -45,6 +51,14 @@ const INITIAL_SUMMARY = {
   'Offer Received': 0,
 };
 
+const PIPELINE_SEGMENTS = [
+  { key: 'Applied', label: 'Applied', barClass: 'seg-applied' },
+  { key: 'Interview', label: 'Interview', barClass: 'seg-interview' },
+  { key: 'Selected', label: 'Selected', barClass: 'seg-selected' },
+  { key: 'Offer Received', label: 'Offer Received', barClass: 'seg-offer' },
+  { key: 'Rejected', label: 'Rejected', barClass: 'seg-rejected' },
+];
+
 const Dashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -57,20 +71,24 @@ const Dashboard = () => {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState(location.state?.successMessage || '');
 
-  // Search, filter & sort states
+  // Search, filter, sort & view mode states
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState(
+    location.state?.initialStatus || 'All'
+  );
   const [sortOrder, setSortOrder] = useState('newest');
+  const [viewMode, setViewMode] = useState('table');
 
-  // Modals state
+  // Modals & inline updates state
   const [selectedApp, setSelectedApp] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [updatingId, setUpdatingId] = useState('');
 
-  // Clear router navigation state after reading initial success banner
+  // Clear router navigation state after reading initial success/status state
   useEffect(() => {
-    if (location.state?.successMessage) {
+    if (location.state?.successMessage || location.state?.initialStatus) {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location.pathname, location.state, navigate]);
@@ -109,6 +127,24 @@ const Dashboard = () => {
     loadApplications();
   }, [loadApplications]);
 
+  const handleQuickStatusChange = async (app, nextStatus) => {
+    if (app.status === nextStatus) return;
+    setUpdatingId(app._id);
+    setError('');
+    try {
+      await updateApplication(app._id, { status: nextStatus });
+      setSuccessMsg(`Updated ${app.company} (${app.role}) to "${nextStatus}".`);
+      if (selectedApp?._id === app._id) {
+        setSelectedApp((prev) => (prev ? { ...prev, status: nextStatus } : null));
+      }
+      await loadApplications();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to update application status.'));
+    } finally {
+      setUpdatingId('');
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
 
@@ -141,59 +177,70 @@ const Dashboard = () => {
 
   const hasActiveFilters = Boolean(debouncedSearch) || statusFilter !== 'All';
 
+  const getShare = (count) => {
+    if (!summary.total) return '0%';
+    return `${Math.round((count / summary.total) * 100)}%`;
+  };
+
   const summaryCards = [
     {
       key: 'All',
       label: 'Total Applications',
       value: summary.total,
-      icon: Layers,
-      accentClass: 'stat-total',
+      meta: 'All records',
+      icon: BriefcaseBusiness,
     },
     {
       key: 'Applied',
       label: 'Applied',
       value: summary.Applied,
-      icon: Clock,
-      accentClass: 'stat-applied',
+      meta: `${getShare(summary.Applied)} of total`,
+      icon: Send,
     },
     {
       key: 'Interview',
       label: 'Interviews',
       value: summary.Interview,
-      icon: Sparkles,
-      accentClass: 'stat-interview',
+      meta: `${getShare(summary.Interview)} of total`,
+      icon: CalendarClock,
     },
     {
       key: 'Selected',
       label: 'Selected',
       value: summary.Selected,
-      icon: Trophy,
-      accentClass: 'stat-selected',
+      meta: `${getShare(summary.Selected)} of total`,
+      icon: CircleCheck,
     },
     {
       key: 'Rejected',
       label: 'Rejected',
       value: summary.Rejected,
-      icon: XCircle,
-      accentClass: 'stat-rejected',
+      meta: `${getShare(summary.Rejected)} of total`,
+      icon: CircleX,
     },
     {
       key: 'Offer Received',
       label: 'Offers Received',
       value: summary['Offer Received'],
-      icon: Award,
-      accentClass: 'stat-offer',
+      meta: `${getShare(summary['Offer Received'])} of total`,
+      icon: BadgeCheck,
     },
   ];
 
   return (
     <div className="app-layout">
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        summary={summary}
+        activeStatus={statusFilter}
+        onSelectStatus={setStatusFilter}
+      />
 
       <div className="app-main">
         <Navbar
           title="Dashboard"
-          subtitle={`Welcome back, ${user?.name?.split(' ')[0] || 'there'}`}
+          subtitle={`Signed in as ${user?.name || 'User'}`}
           onMenuToggle={() => setSidebarOpen(true)}
         />
 
@@ -201,7 +248,7 @@ const Dashboard = () => {
           {successMsg && (
             <div className="alert alert-success alert-dismissible" role="status">
               <div className="alert-body">
-                <CheckCircle2 size={18} />
+                <CircleCheck size={18} strokeWidth={1.8} />
                 <span>{successMsg}</span>
               </div>
               <button
@@ -210,7 +257,7 @@ const Dashboard = () => {
                 onClick={() => setSuccessMsg('')}
                 aria-label="Dismiss notification"
               >
-                <X size={16} />
+                <X size={16} strokeWidth={1.8} />
               </button>
             </div>
           )}
@@ -218,7 +265,7 @@ const Dashboard = () => {
           {error && (
             <div className="alert alert-error alert-dismissible" role="alert">
               <div className="alert-body">
-                <AlertCircle size={18} />
+                <CircleAlert size={18} strokeWidth={1.8} />
                 <span>{error}</span>
               </div>
               <button
@@ -227,7 +274,7 @@ const Dashboard = () => {
                 onClick={() => setError('')}
                 aria-label="Dismiss error"
               >
-                <X size={16} />
+                <X size={16} strokeWidth={1.8} />
               </button>
             </div>
           )}
@@ -246,43 +293,113 @@ const Dashboard = () => {
                   key={card.key}
                   type="button"
                   onClick={() => setStatusFilter(card.key)}
-                  className={`stat-card ${card.accentClass} ${
+                  className={`stat-card ${
                     isSelectedCard ? 'stat-card-active' : ''
                   }`}
                 >
                   <div className="stat-card-header">
                     <span className="stat-label">{card.label}</span>
-                    <span className="stat-icon-box">
-                      <IconComponent size={18} />
+                    <span className="stat-icon-box" aria-hidden="true">
+                      <IconComponent size={17} strokeWidth={1.8} />
                     </span>
                   </div>
                   <p className="stat-value">{card.value}</p>
+                  <span className="stat-meta">{card.meta}</span>
                 </button>
               );
             })}
+          </section>
+
+          {/* Pipeline Breakdown Bar */}
+          <section className="pipeline-bar-card" aria-label="Pipeline distribution">
+            <div className="pipeline-bar-header">
+              <span className="pipeline-bar-title">Pipeline Distribution</span>
+              <span className="pipeline-bar-total">
+                {summary.total} {summary.total === 1 ? 'application' : 'applications'} tracked
+              </span>
+            </div>
+            <div className="pipeline-track" role="img" aria-label="Application stage proportions">
+              {summary.total === 0 ? (
+                <div className="pipeline-empty-track" />
+              ) : (
+                PIPELINE_SEGMENTS.map((seg) => {
+                  const count = summary[seg.key] || 0;
+                  if (!count) return null;
+                  const widthPct = (count / summary.total) * 100;
+                  return (
+                    <div
+                      key={seg.key}
+                      className={`pipeline-segment ${seg.barClass}`}
+                      style={{ width: `${widthPct}%` }}
+                      title={`${seg.label}: ${count}`}
+                    />
+                  );
+                })
+              )}
+            </div>
+            <div className="pipeline-legend">
+              {PIPELINE_SEGMENTS.map((seg) => (
+                <button
+                  key={seg.key}
+                  type="button"
+                  className={`legend-item ${
+                    statusFilter === seg.key ? 'legend-item-active' : ''
+                  }`}
+                  onClick={() =>
+                    setStatusFilter((prev) => (prev === seg.key ? 'All' : seg.key))
+                  }
+                >
+                  <span className={`legend-swatch ${seg.barClass}`} aria-hidden="true" />
+                  <span>{seg.label}</span>
+                  <strong>{summary[seg.key] || 0}</strong>
+                </button>
+              ))}
+            </div>
           </section>
 
           {/* Applications Panel */}
           <section className="panel-card">
             <div className="panel-header">
               <div>
-                <h2 className="panel-title">Job Applications</h2>
+                <h2 className="panel-title">Applications</h2>
                 <p className="panel-subtitle">
-                  {applications.length}{' '}
-                  {applications.length === 1 ? 'application' : 'applications'}{' '}
-                  {hasActiveFilters ? 'matching current filters' : 'in your pipeline'}
+                  Showing {applications.length}{' '}
+                  {applications.length === 1 ? 'record' : 'records'}
+                  {hasActiveFilters ? ' (filtered)' : ''}
                 </p>
               </div>
-              <Link to="/applications/add" className="btn btn-primary">
-                <Plus size={17} />
-                Add Application
-              </Link>
+              <div className="panel-header-actions">
+                <div className="view-toggle desktop-only" role="group" aria-label="View mode">
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${viewMode === 'table' ? 'view-toggle-active' : ''}`}
+                    onClick={() => setViewMode('table')}
+                    title="Table view"
+                  >
+                    <Table2 size={16} strokeWidth={1.8} />
+                    <span>Table</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${viewMode === 'board' ? 'view-toggle-active' : ''}`}
+                    onClick={() => setViewMode('board')}
+                    title="Board view"
+                  >
+                    <Columns3 size={16} strokeWidth={1.8} />
+                    <span>Board</span>
+                  </button>
+                </div>
+                <Link to="/applications/add" className="btn btn-primary">
+                  <Plus size={16} strokeWidth={1.8} />
+                  Add Application
+                </Link>
+              </div>
             </div>
 
             {/* Search, Filter & Sort Toolbar */}
             <div className="toolbar">
               <div className="search-box">
-                <Search size={17} className="search-icon" />
+                <Search size={16} strokeWidth={1.8} className="search-icon" />
                 <input
                   type="text"
                   placeholder="Search by company name..."
@@ -297,14 +414,14 @@ const Dashboard = () => {
                     onClick={() => setSearchInput('')}
                     aria-label="Clear search"
                   >
-                    <X size={15} />
+                    <X size={15} strokeWidth={1.8} />
                   </button>
                 )}
               </div>
 
               <div className="toolbar-controls">
                 <div className="select-wrap">
-                  <Filter size={15} className="select-icon" />
+                  <Filter size={15} strokeWidth={1.8} className="select-icon" />
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
@@ -317,10 +434,11 @@ const Dashboard = () => {
                       </option>
                     ))}
                   </select>
+                  <ChevronDown size={15} strokeWidth={1.8} className="select-chevron" />
                 </div>
 
                 <div className="select-wrap">
-                  <Calendar size={15} className="select-icon" />
+                  <CalendarDays size={15} strokeWidth={1.8} className="select-icon" />
                   <select
                     value={sortOrder}
                     onChange={(e) => setSortOrder(e.target.value)}
@@ -329,23 +447,24 @@ const Dashboard = () => {
                     <option value="newest">Newest Applied</option>
                     <option value="oldest">Oldest Applied</option>
                   </select>
+                  <ChevronDown size={15} strokeWidth={1.8} className="select-chevron" />
                 </div>
               </div>
             </div>
 
             {/* Content Area */}
             {loading ? (
-              <Loading message="Fetching your job applications..." />
+              <Loading message="Loading applications..." />
             ) : applications.length === 0 ? (
               <div className="empty-state">
-                <div className="empty-state-icon">
-                  <Briefcase size={30} />
+                <div className="empty-state-svg" aria-hidden="true">
+                  <FolderOpen size={30} strokeWidth={1.6} />
                 </div>
                 {hasActiveFilters ? (
                   <>
-                    <h3>No matching applications found</h3>
+                    <h3>No matching applications</h3>
                     <p>
-                      Try adjusting your company search or status filter to see more records.
+                      No records match your current company search or status filter.
                     </p>
                     <button
                       type="button"
@@ -357,97 +476,186 @@ const Dashboard = () => {
                   </>
                 ) : (
                   <>
-                    <h3>No job applications yet</h3>
+                    <h3>No applications recorded</h3>
                     <p>
-                      Start tracking your job hunt by adding your first application.
+                      Add your first job application to track stages, interview dates, and recruiter notes.
                     </p>
                     <Link to="/applications/add" className="btn btn-primary">
-                      <Plus size={17} />
-                      Add Your First Application
+                      <Plus size={16} strokeWidth={1.8} />
+                      Add Application
                     </Link>
                   </>
                 )}
               </div>
             ) : (
               <>
-                {/* Desktop Table */}
-                <div className="table-responsive desktop-only">
-                  <table className="applications-table">
-                    <thead>
-                      <tr>
-                        <th>Company</th>
-                        <th>Job Role</th>
-                        <th>Applied Date</th>
-                        <th>Status</th>
-                        <th>Location</th>
-                        <th className="text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {applications.map((app) => (
-                        <tr key={app._id}>
-                          <td>
-                            <div className="table-company-cell">
-                              <span className="company-monogram" aria-hidden="true">
-                                {app.company?.charAt(0)?.toUpperCase() || 'C'}
-                              </span>
-                              <div>
-                                <span className="company-name-text">{app.company}</span>
-                                {app.jobType && (
-                                  <span className="company-subtext">{app.jobType}</span>
-                                )}
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <span className="role-text">{app.role}</span>
-                            {app.salary && (
-                              <span className="company-subtext">{app.salary}</span>
-                            )}
-                          </td>
-                          <td className="date-cell">{formatDate(app.appliedDate)}</td>
-                          <td>
-                            <StatusBadge status={app.status} />
-                          </td>
-                          <td className="location-cell">
-                            {app.location || <span className="muted-dash">—</span>}
-                          </td>
-                          <td>
-                            <div className="table-actions">
-                              <button
-                                type="button"
-                                className="icon-action-btn"
-                                onClick={() => setSelectedApp(app)}
-                                title="View Details"
-                                aria-label={`View details for ${app.company}`}
-                              >
-                                <Eye size={16} />
-                              </button>
-                              <button
-                                type="button"
-                                className="icon-action-btn"
-                                onClick={() => navigate(`/applications/edit/${app._id}`)}
-                                title="Edit Application"
-                                aria-label={`Edit ${app.company}`}
-                              >
-                                <Pencil size={16} />
-                              </button>
-                              <button
-                                type="button"
-                                className="icon-action-btn icon-action-danger"
-                                onClick={() => setDeleteTarget(app)}
-                                title="Delete Application"
-                                aria-label={`Delete ${app.company}`}
-                              >
-                                <Trash2 size={16} />
-                              </button>
-                            </div>
-                          </td>
+                {viewMode === 'table' ? (
+                  <div className="table-responsive desktop-only">
+                    <table className="applications-table">
+                      <thead>
+                        <tr>
+                          <th>
+                            <span className="th-content">
+                              <Building2 size={14} strokeWidth={1.8} />
+                              Company
+                            </span>
+                          </th>
+                          <th>
+                            <span className="th-content">
+                              <BriefcaseBusiness size={14} strokeWidth={1.8} />
+                              Job Role
+                            </span>
+                          </th>
+                          <th>
+                            <span className="th-content">
+                              <CalendarDays size={14} strokeWidth={1.8} />
+                              Applied Date
+                            </span>
+                          </th>
+                          <th>
+                            <span className="th-content">
+                              <Tag size={14} strokeWidth={1.8} />
+                              Status
+                            </span>
+                          </th>
+                          <th>
+                            <span className="th-content">
+                              <MapPin size={14} strokeWidth={1.8} />
+                              Location
+                            </span>
+                          </th>
+                          <th className="text-right">Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {applications.map((app) => (
+                          <tr key={app._id}>
+                            <td>
+                              <div className="table-company-cell">
+                                <span className="company-monogram" aria-hidden="true">
+                                  <Building2 size={16} strokeWidth={1.8} />
+                                </span>
+                                <div>
+                                  <span className="company-name-text">{app.company}</span>
+                                  {app.jobType && (
+                                    <span className="company-subtext">{app.jobType}</span>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <span className="role-text">{app.role}</span>
+                              {app.salary && (
+                                <span className="company-subtext">{app.salary}</span>
+                              )}
+                            </td>
+                            <td className="date-cell">{formatDate(app.appliedDate)}</td>
+                            <td>
+                              <div className="inline-status-wrap">
+                                <StatusBadge status={app.status} />
+                                <select
+                                  aria-label={`Change status for ${app.company}`}
+                                  className="inline-status-select"
+                                  value={app.status}
+                                  disabled={updatingId === app._id}
+                                  onChange={(e) =>
+                                    handleQuickStatusChange(app, e.target.value)
+                                  }
+                                >
+                                  {APPLICATION_STATUSES.map((status) => (
+                                    <option key={status} value={status}>
+                                      {status}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </td>
+                            <td className="location-cell">
+                              {app.location || <span className="muted-dash">—</span>}
+                            </td>
+                            <td>
+                              <div className="table-actions">
+                                {app.jobUrl && (
+                                  <a
+                                    href={app.jobUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="icon-action-btn"
+                                    title="Open Job Posting"
+                                    aria-label={`Open job posting for ${app.company}`}
+                                  >
+                                    <ExternalLink size={15} strokeWidth={1.8} />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  className="icon-action-btn"
+                                  onClick={() => setSelectedApp(app)}
+                                  title="View Details"
+                                  aria-label={`View details for ${app.company}`}
+                                >
+                                  <Eye size={15} strokeWidth={1.8} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="icon-action-btn"
+                                  onClick={() => navigate(`/applications/edit/${app._id}`)}
+                                  title="Edit Application"
+                                  aria-label={`Edit ${app.company}`}
+                                >
+                                  <Pencil size={15} strokeWidth={1.8} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="icon-action-btn icon-action-danger"
+                                  onClick={() => setDeleteTarget(app)}
+                                  title="Delete Application"
+                                  aria-label={`Delete ${app.company}`}
+                                >
+                                  <Trash2 size={15} strokeWidth={1.8} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="board-grid desktop-only">
+                    {APPLICATION_STATUSES.map((columnStatus) => {
+                      const columnApps = applications.filter(
+                        (app) => app.status === columnStatus
+                      );
+                      return (
+                        <div key={columnStatus} className="board-column">
+                          <div className="board-column-header">
+                            <StatusBadge status={columnStatus} />
+                            <span className="board-column-count">
+                              {columnApps.length}
+                            </span>
+                          </div>
+                          <div className="board-column-body">
+                            {columnApps.length === 0 ? (
+                              <p className="board-empty-text">No applications</p>
+                            ) : (
+                              columnApps.map((app) => (
+                                <ApplicationCard
+                                  key={app._id}
+                                  compact
+                                  application={app}
+                                  onView={(record) => setSelectedApp(record)}
+                                  onEdit={(id) => navigate(`/applications/edit/${id}`)}
+                                  onDelete={(record) => setDeleteTarget(record)}
+                                />
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Mobile & Tablet Cards */}
                 <div className="cards-list mobile-tablet-only">
@@ -480,7 +688,7 @@ const Dashboard = () => {
             <div className="modal-header">
               <div className="modal-title-group">
                 <div className="company-avatar" aria-hidden="true">
-                  <Building2 size={20} />
+                  <Building2 size={20} strokeWidth={1.8} />
                 </div>
                 <div>
                   <h2 id="detail-modal-title">{selectedApp.role}</h2>
@@ -493,45 +701,56 @@ const Dashboard = () => {
                 onClick={() => setSelectedApp(null)}
                 aria-label="Close modal"
               >
-                <X size={20} />
+                <X size={20} strokeWidth={1.8} />
               </button>
             </div>
 
             <div className="modal-body">
               <div className="detail-grid">
                 <div className="detail-item">
-                  <span className="detail-label">Status</span>
+                  <span className="detail-label">
+                    <Tag size={13} strokeWidth={1.8} /> Status
+                  </span>
                   <div>
                     <StatusBadge status={selectedApp.status} />
                   </div>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Applied Date</span>
+                  <span className="detail-label">
+                    <CalendarDays size={13} strokeWidth={1.8} /> Applied Date
+                  </span>
                   <span className="detail-value">
                     {formatDate(selectedApp.appliedDate)}
                   </span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Location</span>
+                  <span className="detail-label">
+                    <MapPin size={13} strokeWidth={1.8} /> Location
+                  </span>
                   <span className="detail-value">
-                    <MapPin size={14} className="inline-icon" />
                     {selectedApp.location || 'Not specified'}
                   </span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Job Type</span>
+                  <span className="detail-label">
+                    <BriefcaseBusiness size={13} strokeWidth={1.8} /> Job Type
+                  </span>
                   <span className="detail-value">
                     {selectedApp.jobType || 'Not specified'}
                   </span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Salary / Package</span>
+                  <span className="detail-label">
+                    <Banknote size={13} strokeWidth={1.8} /> Salary / Package
+                  </span>
                   <span className="detail-value">
                     {selectedApp.salary || 'Not specified'}
                   </span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Job Posting URL</span>
+                  <span className="detail-label">
+                    <ExternalLink size={13} strokeWidth={1.8} /> Job Posting URL
+                  </span>
                   {selectedApp.jobUrl ? (
                     <a
                       href={selectedApp.jobUrl}
@@ -539,7 +758,7 @@ const Dashboard = () => {
                       rel="noopener noreferrer"
                       className="detail-link"
                     >
-                      Open Posting <ExternalLink size={13} />
+                      Open Posting <ExternalLink size={13} strokeWidth={1.8} />
                     </a>
                   ) : (
                     <span className="detail-value">Not provided</span>
@@ -549,7 +768,7 @@ const Dashboard = () => {
 
               <div className="detail-section">
                 <span className="detail-label">
-                  <FileText size={14} className="inline-icon" /> Job Description
+                  <FileText size={13} strokeWidth={1.8} /> Job Description
                 </span>
                 <p className="detail-paragraph">
                   {selectedApp.description || 'No job description added.'}
@@ -557,7 +776,9 @@ const Dashboard = () => {
               </div>
 
               <div className="detail-section">
-                <span className="detail-label">Personal Notes</span>
+                <span className="detail-label">
+                  <NotebookPen size={13} strokeWidth={1.8} /> Notes
+                </span>
                 <p className="detail-paragraph">
                   {selectedApp.notes || 'No notes recorded yet.'}
                 </p>
@@ -581,7 +802,7 @@ const Dashboard = () => {
                   navigate(`/applications/edit/${id}`);
                 }}
               >
-                <Pencil size={15} />
+                <Pencil size={15} strokeWidth={1.8} />
                 Edit Application
               </button>
             </div>
@@ -607,7 +828,7 @@ const Dashboard = () => {
                 onClick={() => !deleting && setDeleteTarget(null)}
                 aria-label="Close modal"
               >
-                <X size={20} />
+                <X size={20} strokeWidth={1.8} />
               </button>
             </div>
             <div className="modal-body">

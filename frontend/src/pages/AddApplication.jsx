@@ -1,6 +1,20 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Save } from 'lucide-react';
+import {
+  ArrowLeft,
+  Banknote,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  CircleAlert,
+  FileText,
+  Link2,
+  MapPin,
+  NotebookPen,
+  Save,
+  Tag,
+} from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import { createApplication } from '../services/applicationService';
@@ -74,14 +88,14 @@ const AddApplication = () => {
       <div className="app-main">
         <Navbar
           title="Add Application"
-          subtitle="Log a new job opportunity in your pipeline"
+          subtitle="Record a new job application"
           onMenuToggle={() => setSidebarOpen(true)}
         />
 
         <main className="page-content">
           <div className="form-page-header">
             <Link to="/dashboard" className="back-link">
-              <ArrowLeft size={16} />
+              <ArrowLeft size={16} strokeWidth={1.8} />
               Back to Dashboard
             </Link>
           </div>
@@ -94,7 +108,7 @@ const AddApplication = () => {
 
             {apiError && (
               <div className="alert alert-error" role="alert">
-                <AlertCircle size={18} />
+                <CircleAlert size={18} strokeWidth={1.8} />
                 <span>{apiError}</span>
               </div>
             )}
@@ -102,7 +116,10 @@ const AddApplication = () => {
             <form onSubmit={handleSubmit} className="app-form" noValidate>
               <div className="form-grid">
                 <div className="form-group">
-                  <label htmlFor="company">Company Name *</label>
+                  <label htmlFor="company" className="label-with-icon">
+                    <Building2 size={14} strokeWidth={1.8} />
+                    Company Name *
+                  </label>
                   <input
                     id="company"
                     name="company"
@@ -116,7 +133,10 @@ const AddApplication = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="role">Job Role *</label>
+                  <label htmlFor="role" className="label-with-icon">
+                    <BriefcaseBusiness size={14} strokeWidth={1.8} />
+                    Job Role *
+                  </label>
                   <input
                     id="role"
                     name="role"
@@ -130,25 +150,34 @@ const AddApplication = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="status">Application Status *</label>
-                  <select
-                    id="status"
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className={errors.status ? 'input-error' : ''}
-                  >
-                    {APPLICATION_STATUSES.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
+                  <label htmlFor="status" className="label-with-icon">
+                    <Tag size={14} strokeWidth={1.8} />
+                    Application Status *
+                  </label>
+                  <div className="form-select-wrap">
+                    <select
+                      id="status"
+                      name="status"
+                      value={formData.status}
+                      onChange={handleChange}
+                      className={errors.status ? 'input-error' : ''}
+                    >
+                      {APPLICATION_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} strokeWidth={1.8} className="form-select-chevron" />
+                  </div>
                   {errors.status && <p className="field-error">{errors.status}</p>}
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="appliedDate">Applied Date *</label>
+                  <label htmlFor="appliedDate" className="label-with-icon">
+                    <CalendarDays size={14} strokeWidth={1.8} />
+                    Applied Date *
+                  </label>
                   <input
                     id="appliedDate"
                     name="appliedDate"
@@ -163,7 +192,10 @@ const AddApplication = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="location">Job Location</label>
+                  <label htmlFor="location" className="label-with-icon">
+                    <MapPin size={14} strokeWidth={1.8} />
+                    Job Location
+                  </label>
                   <input
                     id="location"
                     name="location"
@@ -175,24 +207,33 @@ const AddApplication = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="jobType">Job Type</label>
-                  <select
-                    id="jobType"
-                    name="jobType"
-                    value={formData.jobType}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select job type (optional)</option>
-                    {JOB_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
+                  <label htmlFor="jobType" className="label-with-icon">
+                    <BriefcaseBusiness size={14} strokeWidth={1.8} />
+                    Job Type
+                  </label>
+                  <div className="form-select-wrap">
+                    <select
+                      id="jobType"
+                      name="jobType"
+                      value={formData.jobType}
+                      onChange={handleChange}
+                    >
+                      <option value="">Select job type (optional)</option>
+                      {JOB_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} strokeWidth={1.8} className="form-select-chevron" />
+                  </div>
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="salary">Salary / Package</label>
+                  <label htmlFor="salary" className="label-with-icon">
+                    <Banknote size={14} strokeWidth={1.8} />
+                    Salary / Package
+                  </label>
                   <input
                     id="salary"
                     name="salary"
@@ -204,7 +245,10 @@ const AddApplication = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="jobUrl">Job Posting URL</label>
+                  <label htmlFor="jobUrl" className="label-with-icon">
+                    <Link2 size={14} strokeWidth={1.8} />
+                    Job Posting URL
+                  </label>
                   <input
                     id="jobUrl"
                     name="jobUrl"
@@ -219,24 +263,30 @@ const AddApplication = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="description">Job Description</label>
+                <label htmlFor="description" className="label-with-icon">
+                  <FileText size={14} strokeWidth={1.8} />
+                  Job Description
+                </label>
                 <textarea
                   id="description"
                   name="description"
                   rows={4}
-                  placeholder="Paste key responsibilities, tech stack, or requirements..."
+                  placeholder="Key responsibilities, requirements, or tech stack..."
                   value={formData.description}
                   onChange={handleChange}
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="notes">Notes</label>
+                <label htmlFor="notes" className="label-with-icon">
+                  <NotebookPen size={14} strokeWidth={1.8} />
+                  Notes
+                </label>
                 <textarea
                   id="notes"
                   name="notes"
                   rows={3}
-                  placeholder="Referral contact, interview prep reminders, or follow-up dates..."
+                  placeholder="Referral contact, interview schedule, or follow-up notes..."
                   value={formData.notes}
                   onChange={handleChange}
                 />
@@ -251,7 +301,7 @@ const AddApplication = () => {
                   className="btn btn-primary"
                   disabled={submitting}
                 >
-                  <Save size={16} />
+                  <Save size={16} strokeWidth={1.8} />
                   {submitting ? 'Saving...' : 'Save Application'}
                 </button>
               </div>

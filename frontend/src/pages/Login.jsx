@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
-  CheckCircle2,
+  BriefcaseBusiness,
+  CircleAlert,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import { validateLoginForm } from '../utils/validators';
 import { getApiErrorMessage } from '../services/api';
-import logoMark from '../assets/images/logo-mark.svg';
 
 const Login = () => {
   const { login, isAuthenticated, loading, sessionNotice, clearSessionNotice } = useAuth();
@@ -73,79 +71,54 @@ const Login = () => {
   };
 
   return (
-    <div className="auth-shell">
-      <section className="auth-showcase">
-        <div className="auth-showcase-inner">
-          <div className="auth-brand">
-            <img src={logoMark} alt="CareerTrack Logo" className="brand-logo" />
-            <span className="auth-brand-text">CareerTrack</span>
+    <div className="auth-page">
+      <header className="auth-topbar">
+        <div className="auth-topbar-brand">
+          <div className="brand-icon-box-navy" aria-hidden="true">
+            <BriefcaseBusiness size={18} strokeWidth={1.8} />
           </div>
-
-          <h1 className="auth-hero-title">
-            Manage your entire job search with clarity and momentum.
-          </h1>
-          <p className="auth-hero-subtitle">
-            Replace messy spreadsheets with a focused pipeline designed for serious job seekers.
-          </p>
-
-          <ul className="auth-feature-list">
-            <li>
-              <CheckCircle2 size={18} />
-              <span>Real-time application status & interview stage tracking</span>
-            </li>
-            <li>
-              <CheckCircle2 size={18} />
-              <span>Instant search, status filters, and date sorting</span>
-            </li>
-            <li>
-              <CheckCircle2 size={18} />
-              <span>Private, encrypted workspace backed by MongoDB & JWT</span>
-            </li>
-          </ul>
-
-          <div className="auth-security-badge">
-            <ShieldCheck size={18} />
-            <span>Protected with bcrypt password hashing & JWT sessions</span>
-          </div>
+          <span>CareerTrack</span>
         </div>
-      </section>
+        <div className="auth-topbar-actions">
+          <span className="auth-topbar-hint hide-xs">New to CareerTrack?</span>
+          <Link to="/signup" className="btn btn-outline btn-sm">
+            Create account
+          </Link>
+        </div>
+      </header>
 
-      <section className="auth-panel">
+      <main className="auth-main">
         <div className="auth-card">
           <div className="auth-card-header">
-            <div className="auth-mobile-brand">
-              <img src={logoMark} alt="CareerTrack Logo" className="brand-logo-sm" />
-              <span>CareerTrack</span>
-            </div>
-            <h2>Welcome back</h2>
-            <p>Sign in to access your job application dashboard.</p>
+            <h1>Sign in</h1>
+            <p>Access your job application pipeline and interview notes.</p>
           </div>
 
           {sessionNotice && (
             <div className="alert alert-warning" role="alert">
-              <AlertCircle size={18} />
+              <CircleAlert size={18} strokeWidth={1.8} />
               <span>{sessionNotice}</span>
             </div>
           )}
 
           {apiError && (
             <div className="alert alert-error" role="alert">
-              <AlertCircle size={18} />
+              <CircleAlert size={18} strokeWidth={1.8} />
               <span>{apiError}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="form-group">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">Email address</label>
               <div className="input-with-icon">
-                <Mail size={17} className="input-icon" />
+                <Mail size={16} strokeWidth={1.8} className="input-icon" />
                 <input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="name@company.com"
                   value={formData.email}
                   onChange={handleChange}
                   className={errors.email ? 'input-error' : ''}
@@ -157,7 +130,7 @@ const Login = () => {
             <div className="form-group">
               <label htmlFor="password">Password</label>
               <div className="input-with-icon">
-                <Lock size={17} className="input-icon" />
+                <Lock size={16} strokeWidth={1.8} className="input-icon" />
                 <input
                   id="password"
                   name="password"
@@ -174,7 +147,11 @@ const Login = () => {
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? (
+                    <EyeOff size={16} strokeWidth={1.8} />
+                  ) : (
+                    <Eye size={16} strokeWidth={1.8} />
+                  )}
                 </button>
               </div>
               {errors.password && <p className="field-error">{errors.password}</p>}
@@ -185,19 +162,19 @@ const Login = () => {
               className="btn btn-primary btn-block"
               disabled={submitting}
             >
-              {submitting ? 'Signing in...' : 'Sign In'}
-              {!submitting && <ArrowRight size={17} />}
+              <span>{submitting ? 'Signing in...' : 'Continue'}</span>
+              {!submitting && <ArrowRight size={16} strokeWidth={1.8} />}
             </button>
           </form>
 
           <p className="auth-footer-text">
             Don&apos;t have an account?{' '}
             <Link to="/signup" className="auth-link">
-              Create a free account
+              Sign up
             </Link>
           </p>
         </div>
-      </section>
+      </main>
     </div>
   );
 };

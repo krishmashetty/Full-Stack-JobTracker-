@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
-  CheckCircle2,
+  BriefcaseBusiness,
+  CircleAlert,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
-  User,
+  UserRound,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import { validateSignupForm } from '../utils/validators';
 import { getApiErrorMessage } from '../services/api';
-import logoMark from '../assets/images/logo-mark.svg';
 
 const Signup = () => {
   const { signup, isAuthenticated, loading } = useAuth();
@@ -73,66 +71,41 @@ const Signup = () => {
   };
 
   return (
-    <div className="auth-shell">
-      <section className="auth-showcase">
-        <div className="auth-showcase-inner">
-          <div className="auth-brand">
-            <img src={logoMark} alt="CareerTrack Logo" className="brand-logo" />
-            <span className="auth-brand-text">CareerTrack</span>
+    <div className="auth-page">
+      <header className="auth-topbar">
+        <div className="auth-topbar-brand">
+          <div className="brand-icon-box-navy" aria-hidden="true">
+            <BriefcaseBusiness size={18} strokeWidth={1.8} />
           </div>
-
-          <h1 className="auth-hero-title">
-            Start organizing every application, interview, and offer today.
-          </h1>
-          <p className="auth-hero-subtitle">
-            Create your personal job tracker account in seconds and stay on top of every opportunity.
-          </p>
-
-          <ul className="auth-feature-list">
-            <li>
-              <CheckCircle2 size={18} />
-              <span>Track company details, roles, salary packages & notes</span>
-            </li>
-            <li>
-              <CheckCircle2 size={18} />
-              <span>Live metrics across Applied, Interview, Selected & Offers</span>
-            </li>
-            <li>
-              <CheckCircle2 size={18} />
-              <span>Accessible cleanly across desktop, tablet, and mobile</span>
-            </li>
-          </ul>
-
-          <div className="auth-security-badge">
-            <ShieldCheck size={18} />
-            <span>Your applications are private and visible only to you</span>
-          </div>
+          <span>CareerTrack</span>
         </div>
-      </section>
+        <div className="auth-topbar-actions">
+          <span className="auth-topbar-hint hide-xs">Already registered?</span>
+          <Link to="/login" className="btn btn-outline btn-sm">
+            Sign in
+          </Link>
+        </div>
+      </header>
 
-      <section className="auth-panel">
+      <main className="auth-main">
         <div className="auth-card">
           <div className="auth-card-header">
-            <div className="auth-mobile-brand">
-              <img src={logoMark} alt="CareerTrack Logo" className="brand-logo-sm" />
-              <span>CareerTrack</span>
-            </div>
-            <h2>Create your account</h2>
-            <p>Get started with CareerTrack in under a minute.</p>
+            <h1>Create your account</h1>
+            <p>Set up your workspace to manage job applications.</p>
           </div>
 
           {apiError && (
             <div className="alert alert-error" role="alert">
-              <AlertCircle size={18} />
+              <CircleAlert size={18} strokeWidth={1.8} />
               <span>{apiError}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="form-group">
-              <label htmlFor="name">Full Name</label>
+              <label htmlFor="name">Full name</label>
               <div className="input-with-icon">
-                <User size={17} className="input-icon" />
+                <UserRound size={16} strokeWidth={1.8} className="input-icon" />
                 <input
                   id="name"
                   name="name"
@@ -148,15 +121,15 @@ const Signup = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">Email address</label>
               <div className="input-with-icon">
-                <Mail size={17} className="input-icon" />
+                <Mail size={16} strokeWidth={1.8} className="input-icon" />
                 <input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="name@company.com"
                   value={formData.email}
                   onChange={handleChange}
                   className={errors.email ? 'input-error' : ''}
@@ -168,13 +141,13 @@ const Signup = () => {
             <div className="form-group">
               <label htmlFor="password">Password</label>
               <div className="input-with-icon">
-                <Lock size={17} className="input-icon" />
+                <Lock size={16} strokeWidth={1.8} className="input-icon" />
                 <input
                   id="password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder="At least 6 characters"
+                  placeholder="Minimum 6 characters"
                   value={formData.password}
                   onChange={handleChange}
                   className={errors.password ? 'input-error' : ''}
@@ -185,16 +158,20 @@ const Signup = () => {
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? (
+                    <EyeOff size={16} strokeWidth={1.8} />
+                  ) : (
+                    <Eye size={16} strokeWidth={1.8} />
+                  )}
                 </button>
               </div>
               {errors.password && <p className="field-error">{errors.password}</p>}
             </div>
 
             <div className="form-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
+              <label htmlFor="confirmPassword">Confirm password</label>
               <div className="input-with-icon">
-                <Lock size={17} className="input-icon" />
+                <Lock size={16} strokeWidth={1.8} className="input-icon" />
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
@@ -211,7 +188,11 @@ const Signup = () => {
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
                   aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 >
-                  {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showConfirmPassword ? (
+                    <EyeOff size={16} strokeWidth={1.8} />
+                  ) : (
+                    <Eye size={16} strokeWidth={1.8} />
+                  )}
                 </button>
               </div>
               {errors.confirmPassword && (
@@ -224,19 +205,19 @@ const Signup = () => {
               className="btn btn-primary btn-block"
               disabled={submitting}
             >
-              {submitting ? 'Creating account...' : 'Create Account'}
-              {!submitting && <ArrowRight size={17} />}
+              <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
+              {!submitting && <ArrowRight size={16} strokeWidth={1.8} />}
             </button>
           </form>
 
           <p className="auth-footer-text">
             Already have an account?{' '}
             <Link to="/login" className="auth-link">
-              Sign in instead
+              Sign in
             </Link>
           </p>
         </div>
-      </section>
+      </main>
     </div>
   );
 };

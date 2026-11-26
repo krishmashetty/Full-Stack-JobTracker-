@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Menu, Plus, LogOut } from 'lucide-react';
+import { ChevronRight, LogOut, Menu, Plus, UserRound } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 
 const Navbar = ({ title, subtitle, onMenuToggle }) => {
@@ -14,21 +14,26 @@ const Navbar = ({ title, subtitle, onMenuToggle }) => {
           onClick={onMenuToggle}
           aria-label="Open navigation menu"
         >
-          <Menu size={22} />
+          <Menu size={20} strokeWidth={1.8} />
         </button>
-        <div>
-          <h1 className="navbar-title">{title}</h1>
+        <div className="navbar-heading-group">
+          <div className="navbar-breadcrumb">
+            <span className="breadcrumb-root">CareerTrack</span>
+            <ChevronRight size={14} strokeWidth={1.8} />
+            <span className="breadcrumb-current">{title}</span>
+          </div>
           {subtitle && <p className="navbar-subtitle">{subtitle}</p>}
         </div>
       </div>
 
       <div className="navbar-actions">
         <Link to="/applications/add" className="btn btn-primary btn-sm">
-          <Plus size={16} />
-          <span className="hide-xs">Add Application</span>
+          <Plus size={16} strokeWidth={1.8} />
+          <span className="hide-xs">New Application</span>
         </Link>
 
         <div className="navbar-user-chip hide-sm">
+          <UserRound size={15} strokeWidth={1.8} />
           <span>{user?.name}</span>
         </div>
 
@@ -39,7 +44,7 @@ const Navbar = ({ title, subtitle, onMenuToggle }) => {
           aria-label="Sign out"
           title="Sign Out"
         >
-          <LogOut size={16} />
+          <LogOut size={18} strokeWidth={1.8} />
         </button>
       </div>
     </header>
