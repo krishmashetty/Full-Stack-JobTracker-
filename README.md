@@ -12,7 +12,7 @@ CareerTrack is a modern, responsive MERN-stack SaaS web application that helps j
 - **Search, Filter & Sort**: Search applications by company name, filter by status, and sort by applied date (newest or oldest).
 - **Full Application CRUD**: Add, view detailed modal, edit, and delete job applications with confirmation dialogs.
 - **Responsive Design**: Dark navy and white SaaS interface with a desktop sidebar, mobile navigation drawer, desktop data table, and mobile card layout.
-- **Production Ready**: Configured with CORS, centralized error handling, input validation, environment templates, and Netlify SPA redirect rules.
+- **Production Ready**: Configured with CORS, centralized error handling, input validation, environment templates, and Railway service configurations.
 
 ---
 
@@ -38,8 +38,8 @@ CareerTrack is a modern, responsive MERN-stack SaaS web application that helps j
 - Mongoose ODM
 
 **Deployment Targets**
-- Frontend: Netlify
-- Backend: Render
+- Frontend: Railway
+- Backend: Railway
 - Database: MongoDB Atlas
 
 ---
@@ -50,7 +50,6 @@ CareerTrack is a modern, responsive MERN-stack SaaS web application that helps j
 fullstackjobtracker/
 ├── frontend/
 │   ├── public/
-│   │   ├── _redirects
 │   │   └── favicon.svg
 │   ├── src/
 │   │   ├── assets/images/
@@ -86,6 +85,7 @@ fullstackjobtracker/
 │   ├── .gitignore
 │   ├── index.html
 │   ├── package.json
+│   ├── railway.toml
 │   └── vite.config.js
 ├── backend/
 │   ├── config/
@@ -108,9 +108,9 @@ fullstackjobtracker/
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
+│   ├── railway.toml
 │   └── server.js
 ├── .gitignore
-├── netlify.toml
 └── README.md
 ```
 
@@ -245,25 +245,31 @@ All endpoints below require `Authorization: Bearer <token>`.
 
 ---
 
-## Deployment Guide (Netlify + Render + MongoDB Atlas)
+## Deployment Guide (Railway + MongoDB Atlas)
 
-1. **MongoDB Atlas**: Create a free M0 cluster, create a database user, whitelist network access (`0.0.0.0/0` for Render dynamic IPs), and copy the connection URI.
-2. **Backend on Render**:
-   - Create a **Web Service** pointing to your GitHub repo with Root Directory `backend`.
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-   - Add environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://your-site-name.netlify.app`.
-3. **Frontend on Netlify**:
-   - Connect your GitHub repo in Netlify. Root `netlify.toml` automatically configures `base = "frontend"`, `command = "npm run build"`, and `publish = "dist"`.
-   - In Netlify **Site configuration → Environment variables**, add `VITE_API_URL=https://your-backend.onrender.com/api`.
-   - Root `netlify.toml` and `frontend/public/_redirects` ensure refreshing protected routes like `/dashboard` works cleanly without 404 errors.
+Deploy both the backend and frontend as two separate services inside one Railway project:
+
+1. **MongoDB Atlas**: Create a free M0 cluster, create a database user, whitelist network access (`0.0.0.0/0` for Railway cloud IPs), and copy the connection URI.
+2. **Backend Service on Railway**:
+   - In Railway, click **New Project → Deploy from GitHub repo** and select your repository.
+   - Open service **Settings → Root Directory** and set it to `backend`.
+   - `backend/railway.toml` configures `npm ci`, `npm start`, and `/api/health` checks automatically.
+   - Add environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, and `CLIENT_URL` (set after deploying the frontend service).
+   - Under **Settings → Networking → Public Networking**, click **Generate Domain** (e.g., `https://your-backend.up.railway.app`).
+3. **Frontend Service on Railway**:
+   - In the same Railway project, click **+ New → GitHub Repo** and select the same repository.
+   - Open service **Settings → Root Directory** and set it to `frontend`.
+   - `frontend/railway.toml` runs `npm ci && npm run build` and serves `dist/` using `npx serve -s dist -l $PORT` (with `-s` enabled so refreshing protected routes like `/dashboard` works cleanly).
+   - Add environment variable: `VITE_API_URL=https://your-backend.up.railway.app/api`.
+   - Generate a public domain under **Settings → Networking → Public Networking** (e.g., `https://your-frontend.up.railway.app`).
+4. **Update CORS**: Copy the frontend Railway URL into `CLIENT_URL` on the backend Railway service (`https://your-frontend.up.railway.app`, no trailing slash).
 
 ---
 
 ## Deployment Links
 
-- **Frontend (Netlify)**: *Not deployed yet — add your Netlify URL after deploying*
-- **Backend API (Render)**: *Not deployed yet — add your Render URL after deploying*
+- **Frontend (Railway)**: *Not deployed yet — add your Railway frontend URL after deploying*
+- **Backend API (Railway)**: *Not deployed yet — add your Railway backend URL after deploying*
 
 ---
 
