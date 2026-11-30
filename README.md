@@ -12,7 +12,7 @@ CareerTrack is a modern, responsive MERN-stack SaaS web application that helps j
 - **Search, Filter & Sort**: Search applications by company name, filter by status, and sort by applied date (newest or oldest).
 - **Full Application CRUD**: Add, view detailed modal, edit, and delete job applications with confirmation dialogs.
 - **Responsive Design**: Dark navy and white SaaS interface with a desktop sidebar, mobile navigation drawer, desktop data table, and mobile card layout.
-- **Production Ready**: Configured with CORS, centralized error handling, input validation, environment templates, and Vercel SPA rewrite rules.
+- **Production Ready**: Configured with CORS, centralized error handling, input validation, environment templates, and Netlify SPA redirect rules.
 
 ---
 
@@ -38,7 +38,7 @@ CareerTrack is a modern, responsive MERN-stack SaaS web application that helps j
 - Mongoose ODM
 
 **Deployment Targets**
-- Frontend: Vercel
+- Frontend: Netlify
 - Backend: Render
 - Database: MongoDB Atlas
 
@@ -50,12 +50,14 @@ CareerTrack is a modern, responsive MERN-stack SaaS web application that helps j
 fullstackjobtracker/
 ├── frontend/
 │   ├── public/
+│   │   ├── _redirects
 │   │   └── favicon.svg
 │   ├── src/
 │   │   ├── assets/images/
 │   │   │   └── logo-mark.svg
 │   │   ├── components/
 │   │   │   ├── ApplicationCard.jsx
+│   │   │   ├── ApplicationForm.jsx
 │   │   │   ├── Loading.jsx
 │   │   │   ├── Navbar.jsx
 │   │   │   ├── ProtectedRoute.jsx
@@ -84,7 +86,6 @@ fullstackjobtracker/
 │   ├── .gitignore
 │   ├── index.html
 │   ├── package.json
-│   ├── vercel.json
 │   └── vite.config.js
 ├── backend/
 │   ├── config/
@@ -109,6 +110,7 @@ fullstackjobtracker/
 │   ├── package.json
 │   └── server.js
 ├── .gitignore
+├── netlify.toml
 └── README.md
 ```
 
@@ -243,24 +245,24 @@ All endpoints below require `Authorization: Bearer <token>`.
 
 ---
 
-## Deployment Guide (Render + Vercel + MongoDB Atlas)
+## Deployment Guide (Netlify + Render + MongoDB Atlas)
 
 1. **MongoDB Atlas**: Create a free M0 cluster, create a database user, whitelist network access (`0.0.0.0/0` for Render dynamic IPs), and copy the connection URI.
 2. **Backend on Render**:
    - Create a **Web Service** pointing to your GitHub repo with Root Directory `backend`.
    - Build Command: `npm install`
    - Start Command: `npm start`
-   - Add environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://your-app.vercel.app`.
-3. **Frontend on Vercel**:
-   - Import your GitHub repo with Root Directory `frontend` and Framework Preset `Vite`.
-   - Add environment variable: `VITE_API_URL=https://your-backend.onrender.com/api`.
-   - `frontend/vercel.json` is included so refreshing protected routes like `/dashboard` works cleanly.
+   - Add environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://your-site-name.netlify.app`.
+3. **Frontend on Netlify**:
+   - Connect your GitHub repo in Netlify. Root `netlify.toml` automatically configures `base = "frontend"`, `command = "npm run build"`, and `publish = "dist"`.
+   - In Netlify **Site configuration → Environment variables**, add `VITE_API_URL=https://your-backend.onrender.com/api`.
+   - Root `netlify.toml` and `frontend/public/_redirects` ensure refreshing protected routes like `/dashboard` works cleanly without 404 errors.
 
 ---
 
 ## Deployment Links
 
-- **Frontend (Vercel)**: *Not deployed yet — add your Vercel URL after deploying*
+- **Frontend (Netlify)**: *Not deployed yet — add your Netlify URL after deploying*
 - **Backend API (Render)**: *Not deployed yet — add your Render URL after deploying*
 
 ---
