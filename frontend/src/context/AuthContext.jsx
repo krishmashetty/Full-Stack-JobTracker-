@@ -27,16 +27,13 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  // Verify existing token when the app loads or refreshes
   useEffect(() => {
     let isMounted = true;
 
-    const initializeAuth = async () => {
+    const verifyStoredSession = async () => {
       const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
       if (!storedToken) {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
         return;
       }
 
@@ -54,25 +51,20 @@ export const AuthProvider = ({ children }) => {
           setSessionNotice('Your session has expired. Please log in again.');
         }
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     };
 
-    initializeAuth();
+    verifyStoredSession();
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Listen for 401 session expiration events emitted by the Axios interceptor
   useEffect(() => {
     const handleSessionExpired = (event) => {
-      const message =
-        event.detail?.message || 'Your session has expired. Please log in again.';
-      logout(message);
+      logout(event.detail?.message || 'Your session has expired. Please log in again.');
     };
 
     window.addEventListener('auth:expired', handleSessionExpired);
@@ -81,8 +73,7 @@ export const AuthProvider = ({ children }) => {
     };
   }, [logout]);
 
-  const signup = async (formData) => {
-    const data = await signupUser(formData);
+  const persistSession = (data) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
     setToken(data.token);
     setUser(data.user);
@@ -90,26 +81,24 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const login = async (formData) => {
-    const data = await loginUser(formData);
-    localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
-    setToken(data.token);
-    setUser(data.user);
-    setSessionNotice('');
-    return data;
-  };
+  const signup = async (formData) => persistSession(await signupUser(formData));
+  const login = async (formData) => persistSession(await loginUser(formData));
 
-  const value = {
-    user,
-    token,
-    loading,
-    isAuthenticated: Boolean(user && token),
-    sessionNotice,
-    clearSessionNotice,
-    signup,
-    login,
-    logout,
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        isAuthenticated: Boolean(user && token),
+        sessionNotice,
+        clearSessionNotice,
+        signup,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };

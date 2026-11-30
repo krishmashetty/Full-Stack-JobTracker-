@@ -17,9 +17,6 @@ export const JOB_TYPES = [
   'Hybrid',
 ];
 
-/**
- * Validates signup form values and returns an errors object keyed by field name.
- */
 export const validateSignupForm = ({ name, email, password, confirmPassword }) => {
   const errors = {};
 
@@ -42,9 +39,6 @@ export const validateSignupForm = ({ name, email, password, confirmPassword }) =
   return errors;
 };
 
-/**
- * Validates login form values and returns an errors object keyed by field name.
- */
 export const validateLoginForm = ({ email, password }) => {
   const errors = {};
 
@@ -59,17 +53,14 @@ export const validateLoginForm = ({ email, password }) => {
   return errors;
 };
 
-/**
- * Validates add/edit job application form fields.
- */
 export const validateApplicationForm = (formData) => {
   const errors = {};
 
-  if (!formData.company || !formData.company.trim()) {
+  if (!formData.company?.trim()) {
     errors.company = 'Company name is required.';
   }
 
-  if (!formData.role || !formData.role.trim()) {
+  if (!formData.role?.trim()) {
     errors.role = 'Job role is required.';
   }
 
@@ -81,7 +72,7 @@ export const validateApplicationForm = (formData) => {
     errors.appliedDate = 'Applied date is required.';
   }
 
-  if (formData.jobUrl && formData.jobUrl.trim()) {
+  if (formData.jobUrl?.trim()) {
     try {
       const url = new URL(formData.jobUrl.trim());
       if (url.protocol !== 'http:' && url.protocol !== 'https:') {
@@ -95,9 +86,6 @@ export const validateApplicationForm = (formData) => {
   return errors;
 };
 
-/**
- * Formats an ISO date string into a readable format like "Nov 26, 2026".
- */
 export const formatDate = (dateString) => {
   if (!dateString) return '—';
   const date = new Date(dateString);
@@ -109,14 +97,8 @@ export const formatDate = (dateString) => {
   });
 };
 
-/**
- * Converts an ISO date string to YYYY-MM-DD for HTML date inputs.
- */
 export const toDateInputValue = (dateString) => {
-  if (!dateString) {
-    return new Date().toISOString().split('T')[0];
-  }
-  const date = new Date(dateString);
+  const date = dateString ? new Date(dateString) : new Date();
   if (Number.isNaN(date.getTime())) {
     return new Date().toISOString().split('T')[0];
   }

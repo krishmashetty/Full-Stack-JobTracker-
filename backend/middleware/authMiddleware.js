@@ -1,15 +1,10 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-/**
- * Protects private API routes by verifying the Bearer JWT token
- * and attaching the authenticated user document to req.user.
- */
 const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader?.startsWith('Bearer ')) {
       return res.status(401).json({
         success: false,
         message: 'Not authorized. No authentication token provided.',

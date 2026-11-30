@@ -71,29 +71,23 @@ const Dashboard = () => {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState(location.state?.successMessage || '');
 
-  // Search, filter, sort & view mode states
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState(
-    location.state?.initialStatus || 'All'
-  );
+  const [statusFilter, setStatusFilter] = useState(location.state?.initialStatus || 'All');
   const [sortOrder, setSortOrder] = useState('newest');
   const [viewMode, setViewMode] = useState('table');
 
-  // Modals & inline updates state
   const [selectedApp, setSelectedApp] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [updatingId, setUpdatingId] = useState('');
 
-  // Clear router navigation state after reading initial success/status state
   useEffect(() => {
     if (location.state?.successMessage || location.state?.initialStatus) {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location.pathname, location.state, navigate]);
 
-  // Debounce company search input so typing feels smooth without spamming API
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -106,12 +100,8 @@ const Dashboard = () => {
     setError('');
     try {
       const params = { sort: sortOrder };
-      if (debouncedSearch) {
-        params.search = debouncedSearch;
-      }
-      if (statusFilter !== 'All') {
-        params.status = statusFilter;
-      }
+      if (debouncedSearch) params.search = debouncedSearch;
+      if (statusFilter !== 'All') params.status = statusFilter;
 
       const data = await getApplications(params);
       setApplications(data.applications || []);
@@ -152,12 +142,8 @@ const Dashboard = () => {
     setError('');
     try {
       await deleteApplication(deleteTarget._id);
-      setSuccessMsg(
-        `Removed "${deleteTarget.role}" at ${deleteTarget.company}.`
-      );
-      if (selectedApp?._id === deleteTarget._id) {
-        setSelectedApp(null);
-      }
+      setSuccessMsg(`Removed "${deleteTarget.role}" at ${deleteTarget.company}.`);
+      if (selectedApp?._id === deleteTarget._id) setSelectedApp(null);
       setDeleteTarget(null);
       await loadApplications();
     } catch (err) {
@@ -183,48 +169,12 @@ const Dashboard = () => {
   };
 
   const summaryCards = [
-    {
-      key: 'All',
-      label: 'Total Applications',
-      value: summary.total,
-      meta: 'All records',
-      icon: BriefcaseBusiness,
-    },
-    {
-      key: 'Applied',
-      label: 'Applied',
-      value: summary.Applied,
-      meta: `${getShare(summary.Applied)} of total`,
-      icon: Send,
-    },
-    {
-      key: 'Interview',
-      label: 'Interviews',
-      value: summary.Interview,
-      meta: `${getShare(summary.Interview)} of total`,
-      icon: CalendarClock,
-    },
-    {
-      key: 'Selected',
-      label: 'Selected',
-      value: summary.Selected,
-      meta: `${getShare(summary.Selected)} of total`,
-      icon: CircleCheck,
-    },
-    {
-      key: 'Rejected',
-      label: 'Rejected',
-      value: summary.Rejected,
-      meta: `${getShare(summary.Rejected)} of total`,
-      icon: CircleX,
-    },
-    {
-      key: 'Offer Received',
-      label: 'Offers Received',
-      value: summary['Offer Received'],
-      meta: `${getShare(summary['Offer Received'])} of total`,
-      icon: BadgeCheck,
-    },
+    { key: 'All', label: 'Total Applications', value: summary.total, meta: 'All records', icon: BriefcaseBusiness },
+    { key: 'Applied', label: 'Applied', value: summary.Applied, meta: `${getShare(summary.Applied)} of total`, icon: Send },
+    { key: 'Interview', label: 'Interviews', value: summary.Interview, meta: `${getShare(summary.Interview)} of total`, icon: CalendarClock },
+    { key: 'Selected', label: 'Selected', value: summary.Selected, meta: `${getShare(summary.Selected)} of total`, icon: CircleCheck },
+    { key: 'Rejected', label: 'Rejected', value: summary.Rejected, meta: `${getShare(summary.Rejected)} of total`, icon: CircleX },
+    { key: 'Offer Received', label: 'Offers Received', value: summary['Offer Received'], meta: `${getShare(summary['Offer Received'])} of total`, icon: BadgeCheck },
   ];
 
   return (
@@ -279,23 +229,18 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* 6 KPI Summary Cards */}
           <section className="stats-grid" aria-label="Application status summary">
             {summaryCards.map((card) => {
               const IconComponent = card.icon;
               const isSelectedCard =
-                card.key === 'All'
-                  ? statusFilter === 'All'
-                  : statusFilter === card.key;
+                card.key === 'All' ? statusFilter === 'All' : statusFilter === card.key;
 
               return (
                 <button
                   key={card.key}
                   type="button"
                   onClick={() => setStatusFilter(card.key)}
-                  className={`stat-card ${
-                    isSelectedCard ? 'stat-card-active' : ''
-                  }`}
+                  className={`stat-card ${isSelectedCard ? 'stat-card-active' : ''}`}
                 >
                   <div className="stat-card-header">
                     <span className="stat-label">{card.label}</span>
@@ -310,7 +255,6 @@ const Dashboard = () => {
             })}
           </section>
 
-          {/* Pipeline Breakdown Bar */}
           <section className="pipeline-bar-card" aria-label="Pipeline distribution">
             <div className="pipeline-bar-header">
               <span className="pipeline-bar-title">Pipeline Distribution</span>
@@ -325,12 +269,11 @@ const Dashboard = () => {
                 PIPELINE_SEGMENTS.map((seg) => {
                   const count = summary[seg.key] || 0;
                   if (!count) return null;
-                  const widthPct = (count / summary.total) * 100;
                   return (
                     <div
                       key={seg.key}
                       className={`pipeline-segment ${seg.barClass}`}
-                      style={{ width: `${widthPct}%` }}
+                      style={{ width: `${(count / summary.total) * 100}%` }}
                       title={`${seg.label}: ${count}`}
                     />
                   );
@@ -342,9 +285,7 @@ const Dashboard = () => {
                 <button
                   key={seg.key}
                   type="button"
-                  className={`legend-item ${
-                    statusFilter === seg.key ? 'legend-item-active' : ''
-                  }`}
+                  className={`legend-item ${statusFilter === seg.key ? 'legend-item-active' : ''}`}
                   onClick={() =>
                     setStatusFilter((prev) => (prev === seg.key ? 'All' : seg.key))
                   }
@@ -357,7 +298,6 @@ const Dashboard = () => {
             </div>
           </section>
 
-          {/* Applications Panel */}
           <section className="panel-card">
             <div className="panel-header">
               <div>
@@ -396,7 +336,6 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Search, Filter & Sort Toolbar */}
             <div className="toolbar">
               <div className="search-box">
                 <Search size={16} strokeWidth={1.8} className="search-icon" />
@@ -452,7 +391,6 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Content Area */}
             {loading ? (
               <Loading message="Loading applications..." />
             ) : applications.length === 0 ? (
@@ -463,14 +401,8 @@ const Dashboard = () => {
                 {hasActiveFilters ? (
                   <>
                     <h3>No matching applications</h3>
-                    <p>
-                      No records match your current company search or status filter.
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      onClick={resetFilters}
-                    >
+                    <p>No records match your current company search or status filter.</p>
+                    <button type="button" className="btn btn-outline" onClick={resetFilters}>
                       Reset Filters
                     </button>
                   </>
@@ -558,9 +490,7 @@ const Dashboard = () => {
                                   className="inline-status-select"
                                   value={app.status}
                                   disabled={updatingId === app._id}
-                                  onChange={(e) =>
-                                    handleQuickStatusChange(app, e.target.value)
-                                  }
+                                  onChange={(e) => handleQuickStatusChange(app, e.target.value)}
                                 >
                                   {APPLICATION_STATUSES.map((status) => (
                                     <option key={status} value={status}>
@@ -631,9 +561,7 @@ const Dashboard = () => {
                         <div key={columnStatus} className="board-column">
                           <div className="board-column-header">
                             <StatusBadge status={columnStatus} />
-                            <span className="board-column-count">
-                              {columnApps.length}
-                            </span>
+                            <span className="board-column-count">{columnApps.length}</span>
                           </div>
                           <div className="board-column-body">
                             {columnApps.length === 0 ? (
@@ -657,7 +585,6 @@ const Dashboard = () => {
                   </div>
                 )}
 
-                {/* Mobile & Tablet Cards */}
                 <div className="cards-list mobile-tablet-only">
                   {applications.map((app) => (
                     <ApplicationCard
@@ -675,7 +602,6 @@ const Dashboard = () => {
         </main>
       </div>
 
-      {/* View Application Details Modal */}
       {selectedApp && (
         <div
           className="modal-backdrop"
@@ -719,33 +645,25 @@ const Dashboard = () => {
                   <span className="detail-label">
                     <CalendarDays size={13} strokeWidth={1.8} /> Applied Date
                   </span>
-                  <span className="detail-value">
-                    {formatDate(selectedApp.appliedDate)}
-                  </span>
+                  <span className="detail-value">{formatDate(selectedApp.appliedDate)}</span>
                 </div>
                 <div className="detail-item">
                   <span className="detail-label">
                     <MapPin size={13} strokeWidth={1.8} /> Location
                   </span>
-                  <span className="detail-value">
-                    {selectedApp.location || 'Not specified'}
-                  </span>
+                  <span className="detail-value">{selectedApp.location || 'Not specified'}</span>
                 </div>
                 <div className="detail-item">
                   <span className="detail-label">
                     <BriefcaseBusiness size={13} strokeWidth={1.8} /> Job Type
                   </span>
-                  <span className="detail-value">
-                    {selectedApp.jobType || 'Not specified'}
-                  </span>
+                  <span className="detail-value">{selectedApp.jobType || 'Not specified'}</span>
                 </div>
                 <div className="detail-item">
                   <span className="detail-label">
                     <Banknote size={13} strokeWidth={1.8} /> Salary / Package
                   </span>
-                  <span className="detail-value">
-                    {selectedApp.salary || 'Not specified'}
-                  </span>
+                  <span className="detail-value">{selectedApp.salary || 'Not specified'}</span>
                 </div>
                 <div className="detail-item">
                   <span className="detail-label">
@@ -810,7 +728,6 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
           className="modal-backdrop"
@@ -833,8 +750,7 @@ const Dashboard = () => {
             </div>
             <div className="modal-body">
               <p className="delete-confirm-text">
-                Are you sure you want to permanently remove{' '}
-                <strong>{deleteTarget.role}</strong> at{' '}
+                Are you sure you want to permanently remove <strong>{deleteTarget.role}</strong> at{' '}
                 <strong>{deleteTarget.company}</strong>? This action cannot be undone.
               </p>
             </div>

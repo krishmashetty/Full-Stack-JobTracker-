@@ -14,7 +14,6 @@ import {
 
 const router = express.Router();
 
-// All application endpoints require a valid authenticated user
 router.use(protect);
 
 router

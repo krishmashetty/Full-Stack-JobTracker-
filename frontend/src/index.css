@@ -86,9 +86,6 @@ textarea {
   margin-left: auto;
 }
 
-/* ===========================
-   Buttons & Alerts
-   =========================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -229,9 +226,6 @@ textarea {
   color: var(--color-warning);
 }
 
-/* ===========================
-   Loading Spinner
-   =========================== */
 .loading-fullpage {
   min-height: 100vh;
   display: flex;
@@ -269,9 +263,6 @@ textarea {
   }
 }
 
-/* ===========================
-   Authentication Pages
-   =========================== */
 .auth-page {
   min-height: 100vh;
   display: flex;
@@ -502,9 +493,6 @@ textarea {
   text-decoration: underline;
 }
 
-/* ===========================
-   App Layout (Sidebar + Main)
-   =========================== */
 .app-layout {
   min-height: 100vh;
   display: flex;
@@ -816,9 +804,6 @@ textarea {
   margin: 0 auto;
 }
 
-/* ===========================
-   Dashboard Stats Grid
-   =========================== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -895,9 +880,6 @@ textarea {
   color: var(--color-text-secondary);
 }
 
-/* ===========================
-   Pipeline Distribution Bar
-   =========================== */
 .pipeline-bar-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1003,9 +985,6 @@ textarea {
   flex-shrink: 0;
 }
 
-/* ===========================
-   Panel Card & Toolbar
-   =========================== */
 .panel-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1173,9 +1152,6 @@ textarea {
   border-color: var(--color-secondary);
 }
 
-/* ===========================
-   Status Badges
-   =========================== */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -1218,9 +1194,6 @@ textarea {
   color: #047857;
 }
 
-/* ===========================
-   Applications Table
-   =========================== */
 .table-responsive {
   overflow-x: auto;
 }
@@ -1359,9 +1332,6 @@ textarea {
   background-color: var(--color-danger-bg);
 }
 
-/* ===========================
-   Kanban / Board View
-   =========================== */
 .board-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(220px, 1fr));
@@ -1409,9 +1379,6 @@ textarea {
   padding: 24px 8px;
 }
 
-/* ===========================
-   Mobile & Board Cards
-   =========================== */
 .mobile-tablet-only {
   display: none;
 }
@@ -1499,9 +1466,6 @@ textarea {
   padding-top: 10px;
 }
 
-/* ===========================
-   Empty State
-   =========================== */
 .empty-state {
   text-align: center;
   padding: 52px 20px;
@@ -1536,9 +1500,6 @@ textarea {
   margin-bottom: 8px;
 }
 
-/* ===========================
-   Add / Edit Form Pages
-   =========================== */
 .form-page-header {
   margin-bottom: 14px;
 }
@@ -1597,9 +1558,6 @@ textarea {
   border-top: 1px solid var(--color-border);
 }
 
-/* ===========================
-   Modals
-   =========================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1743,9 +1701,6 @@ textarea {
   gap: 10px;
 }
 
-/* ===========================
-   Responsive Breakpoints
-   =========================== */
 @media (max-width: 1200px) {
   .stats-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

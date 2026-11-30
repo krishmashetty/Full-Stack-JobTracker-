@@ -16,10 +16,7 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-        'Please provide a valid email address',
-      ],
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please provide a valid email address'],
     },
     password: {
       type: String,
@@ -28,31 +25,16 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-/**
- * Hash the password automatically before saving a user document
- * whenever the password field is newly created or modified.
- */
 userSchema.pre('save', async function () {
-  if (!this.isModified('password')) {
-    return;
-  }
-
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-/**
- * Compare a plain-text candidate password against the stored bcrypt hash.
- *
- * @param {string} enteredPassword - Password submitted during login
- * @returns {Promise<boolean>}
- */
-userSchema.methods.matchPassword = async function (enteredPassword) {
+userSchema.methods.matchPassword = function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };
 

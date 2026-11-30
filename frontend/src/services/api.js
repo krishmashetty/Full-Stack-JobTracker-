@@ -10,9 +10,6 @@ const api = axios.create({
   },
 });
 
-/**
- * Request interceptor: automatically attach JWT Bearer token if available.
- */
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -24,9 +21,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-/**
- * Response interceptor: handle expired or invalid JWT sessions globally.
- */
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -35,6 +29,7 @@ api.interceptors.response.use(
     const isAuthRoute =
       requestUrl.includes('/auth/login') || requestUrl.includes('/auth/signup');
 
+    // Avoid firing session-expired redirects on invalid login/signup credentials
     if (status === 401 && !isAuthRoute) {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
       window.dispatchEvent(
@@ -52,18 +47,15 @@ api.interceptors.response.use(
   }
 );
 
-/**
- * Extracts a clean, user-friendly error message from an Axios error object.
- */
 export const getApiErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
   if (error.response?.data?.message) {
     return error.response.data.message;
   }
   if (error.code === 'ECONNABORTED') {
-    return 'Request timed out. The server may be starting up—please try again.';
+    return 'Request timed out. Please try again.';
   }
   if (!error.response) {
-    return 'Unable to reach the server. Please check your connection or backend status.';
+    return 'Unable to reach the server. Check your connection or backend status.';
   }
   return fallback;
 };

@@ -12,9 +12,6 @@ import {
 import StatusBadge from './StatusBadge';
 import { formatDate } from '../utils/validators';
 
-/**
- * Structured card view used on mobile/tablet viewports and Board columns.
- */
 const ApplicationCard = ({ application, onView, onEdit, onDelete, compact = false }) => {
   return (
     <article className={`app-card ${compact ? 'app-card-compact' : ''}`}>
