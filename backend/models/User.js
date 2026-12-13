@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -21,7 +23,15 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: [6, 'Password must be at least 6 characters long'],
+      minlength: [8, 'Password must be at least 8 characters long'],
+      validate: {
+        validator(value) {
+          if (!this.isModified('password')) return true;
+          return STRONG_PASSWORD_REGEX.test(value);
+        },
+        message:
+          'Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.',
+      },
       select: false,
     },
   },

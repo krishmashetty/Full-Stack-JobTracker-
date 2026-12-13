@@ -224,7 +224,7 @@ All endpoints below require `Authorization: Bearer <token>`.
 |---|---|---|
 | `name` | `String` | Required, 2–60 chars |
 | `email` | `String` | Required, unique, lowercase |
-| `password` | `String` | Required, min 6 chars, hashed with `bcryptjs` |
+| `password` | `String` | Required, min 8 chars (uppercase, lowercase, number, symbol), hashed with `bcryptjs` |
 | `createdAt` / `updatedAt` | `Date` | Managed automatically |
 
 ### `Application` Collection

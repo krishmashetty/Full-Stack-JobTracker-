@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { APPLICATION_STATUSES, JOB_TYPES } from '../models/Application.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
 
 const badRequest = (res, message) => res.status(400).json({ success: false, message });
 
@@ -25,8 +26,11 @@ export const validateSignupInput = (req, res, next) => {
     return badRequest(res, 'Please provide a valid email address.');
   }
 
-  if (!password || typeof password !== 'string' || password.length < 6) {
-    return badRequest(res, 'Password must be at least 6 characters long.');
+  if (!password || typeof password !== 'string' || !STRONG_PASSWORD_REGEX.test(password)) {
+    return badRequest(
+      res,
+      'Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.'
+    );
   }
 
   if (confirmPassword !== undefined && password !== confirmPassword) {

@@ -1,4 +1,13 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
+
+export const getPasswordChecks = (password = '') => [
+  { key: 'length', label: 'At least 8 characters', met: password.length >= 8 },
+  { key: 'upper', label: 'Uppercase letter (A-Z)', met: /[A-Z]/.test(password) },
+  { key: 'lower', label: 'Lowercase letter (a-z)', met: /[a-z]/.test(password) },
+  { key: 'number', label: 'Number (0-9)', met: /\d/.test(password) },
+  { key: 'symbol', label: 'Symbol (e.g. @ # ! $)', met: /[^A-Za-z0-9\s]/.test(password) },
+];
 
 export const APPLICATION_STATUSES = [
   'Applied',
@@ -28,8 +37,9 @@ export const validateSignupForm = ({ name, email, password, confirmPassword }) =
     errors.email = 'Please enter a valid email address.';
   }
 
-  if (!password || password.length < 6) {
-    errors.password = 'Password must be at least 6 characters.';
+  if (!password || !STRONG_PASSWORD_REGEX.test(password)) {
+    errors.password =
+      'Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.';
   }
 
   if (confirmPassword !== password) {

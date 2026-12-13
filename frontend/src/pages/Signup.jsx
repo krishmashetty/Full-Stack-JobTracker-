@@ -3,7 +3,9 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BriefcaseBusiness,
+  Circle,
   CircleAlert,
+  CircleCheck,
   Eye,
   EyeOff,
   Lock,
@@ -11,7 +13,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
-import { validateSignupForm } from '../utils/validators';
+import { getPasswordChecks, validateSignupForm } from '../utils/validators';
 import { getApiErrorMessage } from '../services/api';
 
 const Signup = () => {
@@ -36,14 +38,41 @@ const Signup = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
+    const updated = { ...formData, [name]: value };
+    setFormData(updated);
+
+    if (name === 'password' && value) {
+      const nextErrors = validateSignupForm(updated);
+      setErrors((prev) => ({
+        ...prev,
+        password: nextErrors.password || '',
+        ...(updated.confirmPassword && {
+          confirmPassword: nextErrors.confirmPassword || '',
+        }),
+      }));
+    } else if (name === 'confirmPassword' && value) {
+      setErrors((prev) => ({
+        ...prev,
+        confirmPassword: value !== updated.password ? 'Passwords do not match.' : '',
+      }));
+    } else if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
+
     if (apiError) {
       setApiError('');
     }
   };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    const validationErrors = validateSignupForm(formData);
+    if (formData[name]) {
+      setErrors((prev) => ({ ...prev, [name]: validationErrors[name] || '' }));
+    }
+  };
+
+  const passwordChecks = getPasswordChecks(formData.password);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -147,9 +176,10 @@ const Signup = () => {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder="Minimum 6 characters"
+                  placeholder="Min 8 chars (A-Z, a-z, 0-9, symbol)"
                   value={formData.password}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   className={errors.password ? 'input-error' : ''}
                 />
                 <button
@@ -165,6 +195,21 @@ const Signup = () => {
                   )}
                 </button>
               </div>
+              <ul className="password-rules" aria-label="Password requirements">
+                {passwordChecks.map((rule) => (
+                  <li
+                    key={rule.key}
+                    className={`password-rule ${rule.met ? 'password-rule-met' : ''}`}
+                  >
+                    {rule.met ? (
+                      <CircleCheck size={14} strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <Circle size={14} strokeWidth={1.8} aria-hidden="true" />
+                    )}
+                    <span>{rule.label}</span>
+                  </li>
+                ))}
+              </ul>
               {errors.password && <p className="field-error">{errors.password}</p>}
             </div>
 
@@ -180,6 +225,7 @@ const Signup = () => {
                   placeholder="Re-enter your password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   className={errors.confirmPassword ? 'input-error' : ''}
                 />
                 <button
