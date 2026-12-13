@@ -110,6 +110,11 @@ fullstackjobtracker/
 │   ├── package.json
 │   ├── railway.toml
 │   └── server.js
+├── images/
+│   ├── addjob.png
+│   ├── dashboard.png
+│   ├── login.png
+│   └── signup.png
 ├── .gitignore
 └── README.md
 ```
@@ -276,4 +281,22 @@ Deploy both the backend and frontend as two separate services inside one Railway
 
 ## Screenshots
 
-*Add screenshots of the Login, Signup, Dashboard, and Add Application pages here after running or deploying the app.*
+### 1. Login Page
+*Sign-in screen with email and password validation.*
+
+![CareerTrack Login Page](images/login.png)
+
+### 2. Signup Page
+*Account registration with a real-time 8-character alphanumeric and symbol password checklist.*
+
+![CareerTrack Signup Page](images/signup.png)
+
+### 3. Dashboard Overview
+*Summary KPI cards, pipeline distribution bar, search/status/date controls, and Table/Board view switcher.*
+
+![CareerTrack Dashboard Overview](images/dashboard.png)
+
+### 4. Add Job Application
+*Application form for capturing company, role, status, applied date, location, salary, job URL, and notes.*
+
+![CareerTrack Add Job Application Form](images/addjob.png)
