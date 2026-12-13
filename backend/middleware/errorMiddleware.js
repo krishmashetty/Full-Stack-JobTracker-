@@ -1,6 +1,12 @@
+class AppError extends Error {
+  constructor(message, statusCode = 500) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
 const notFound = (req, res, next) => {
-  res.status(404);
-  next(new Error(`Route not found - ${req.originalUrl}`));
+  next(new AppError(`Route not found - ${req.originalUrl}`, 404));
 };
 
 const errorHandler = (err, req, res, next) => {
@@ -35,7 +41,7 @@ const errorHandler = (err, req, res, next) => {
       .join('. ');
   } else if (err.name === 'JsonWebTokenError') {
     statusCode = 401;
-    message = 'Invalid authentication token.';
+    message = 'Invalid authentication token. Please log in again.';
   } else if (err.name === 'TokenExpiredError') {
     statusCode = 401;
     message = 'Session expired. Please log in again.';
@@ -48,4 +54,4 @@ const errorHandler = (err, req, res, next) => {
   });
 };
 
-export { notFound, errorHandler };
+export { AppError, notFound, errorHandler };
