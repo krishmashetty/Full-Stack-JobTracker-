@@ -268,8 +268,9 @@ Deploy both the backend and frontend as two separate services inside one Railway
 
 ## Deployment Links
 
-- **Frontend (Railway)**: *Not deployed yet — add your Railway frontend URL after deploying*
-- **Backend API (Railway)**: *Not deployed yet — add your Railway backend URL after deploying*
+- **Frontend (Railway)**: [https://job-tracker-frontend-production.up.railway.app/login](https://job-tracker-frontend-production.up.railway.app/login)
+- **Backend API (Railway)**: [https://job-tracker-backend-production-f1959f45.up.railway.app/](https://job-tracker-backend-production-f1959f45.up.railway.app/)
+- **API Health Check**: [https://job-tracker-backend-production-f1959f45.up.railway.app/api/health](https://job-tracker-backend-production-f1959f45.up.railway.app/api/health)
 
 ---
 
